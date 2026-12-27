@@ -50,7 +50,7 @@ function renderList(){
   if(u)f.sort((a,b)=>(b[0]==u)-(a[0]==u)||b[0].startsWith(u)-a[0].startsWith(u));
   const pages=Math.max(1,Math.ceil(f.length/15));page=Math.min(page,pages-1);
   const shown=f.slice(page*15,page*15+15);
-  pasang($('#list'),`<p class="mute">${f.length.toLocaleString(tr('id-ID','en-US'))} ${tr('simbol','symbols')}</p>`+shown.map(([s,n])=>{const x=quotes[s];return `<div class="card item" data-sym="${esc(s)}"><div class="row"><div class="lead">${logo(s)}<div><b>${esc(s)}</b><div class="mute name">${esc(n)}</div></div></div><div class="kanan"><div>${x?.c?`<b>${price(x.c)}</b><div class="${sign(x.dp)}">${x.dp>0?'+':''}${(x.dp||0).toFixed(2)}%</div>`:'<span class="mute">…</span>'}</div>${bintang(s)}</div></div></div>`}).join('')+
+  pasang($('#list'),`<p class="mute">${f.length.toLocaleString(tr('id-ID','en-US'))} ${tr('simbol','symbols')}</p>`+shown.map(([s,n])=>{const x=quotes[s];return `<div class="card item" data-sym="${esc(s)}"><div class="row"><div class="lead">${logo(s)}<div><b>${esc(s)}</b><div class="mute name">${esc(n)}</div></div></div><div class="kanan"><div>${x?.c?`<b>${price(x.c)}</b><div class="${sign(x.dp)}">${x.dp>0?'+':''}${(x.dp||0).toFixed(2)}%</div>`:`<span class="mute">${x&&x.c===0?'—':'…'}</span>`}</div>${bintang(s)}</div></div></div>`}).join('')+
   (f.length?`<div class="row"><button data-page="-1">‹ ${tr('Sebelumnya','Previous')}</button><span class="mute">${page+1} / ${pages}</span><button data-page="1">${tr('Berikutnya','Next')} ›</button></div>`:''));
   want(shown.map(s=>s[0]));
 }

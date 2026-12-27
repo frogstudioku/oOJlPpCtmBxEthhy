@@ -26,21 +26,28 @@ async function loadSymbols(check){
   render();
 }
 addEventListener('DOMContentLoaded',()=>loadSymbols());
-let queue=[],busy=false;
+let queue=[],busy=false,sedang='';
 function want(list){
   if(!key)return;
-  for(const s of list)if(!queue.includes(s)&&Date.now()-(quotes[s]?.at||0)>30000)queue.push(s);
+  // saham yang sedang tampil didahulukan; antrean halaman lama dibuang
+  queue=[...new Set(list)].filter(s=>s!=sedang&&Date.now()-(quotes[s]?.at||0)>30000);
   pump();subscribe(list);
 }
 async function pump(){
   if(busy||(!queue.length&&!antreLogo.length))return;busy=true;
   if(queue.length){ // harga didahulukan
-    const s=queue.shift();
+    const s=queue.shift();sedang=s;let jeda=1100;
     try{
       const d=await api('quote?symbol='+encodeURIComponent(s));
       quotes[s]={c:d.c,d:d.d,dp:d.dp,o:d.o,h:d.h,l:d.l,pc:d.pc,at:Date.now()};
       save('quotes',quotes);status='';softRender();
-    }catch(e){status=e.message;softRender()}
+    }catch(e){
+      status=e.message;
+      // kena batas permintaan: tunggu lebih lama; error lain: coba lagi setelah 30 detik
+      if(status.includes('60'))jeda=15000;else quotes[s]={...quotes[s],at:Date.now()};
+      softRender();
+    }
+    setTimeout(()=>{busy=false;sedang='';pump()},jeda);return;
   }else{
     const s=antreLogo.shift();
     try{
