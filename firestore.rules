@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Setiap pengguna hanya bisa membaca dan menulis datanya sendiri.
+    match /users/{uid} {
+      function pemilik() { return request.auth != null && request.auth.uid == uid; }
+
+      allow read: if pemilik();
+      allow create, update: if pemilik()
+        && request.resource.data.keys().hasOnly(['name','photo','lang','theme','method','tarif','favs','key'])
+        && request.resource.data.get('name', '').size() <= 80
+        && request.resource.data.get('photo', '').size() <= 200000
+        && request.resource.data.get('key', '').size() <= 100
+        && request.resource.data.get('favs', []).size() <= 500;
+
+      match /transactions/{txId} {
+        allow read, delete: if pemilik();
+        allow create, update: if pemilik()
+          && request.resource.data.keys().hasOnly(['id','side','symbol','date','qty','price','fee','fb'])
+          && request.resource.data.keys().hasAll(['id','side','symbol','date','qty','price','fee'])
+          && request.resource.data.id is number
+          && request.resource.data.side in ['BUY','SELL']
+          && request.resource.data.symbol is string && request.resource.data.symbol.size() <= 12
+          && request.resource.data.date is string && request.resource.data.date.size() == 10
+          && request.resource.data.qty is number && request.resource.data.qty > 0
+          && request.resource.data.price is number && request.resource.data.price > 0
+          && request.resource.data.fee is number && request.resource.data.fee >= 0;
+      }
+    }
+  }
+}
