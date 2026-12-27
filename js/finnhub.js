@@ -33,13 +33,21 @@ function want(list){
   pump();subscribe(list);
 }
 async function pump(){
-  if(busy||!queue.length)return;busy=true;
-  const s=queue.shift();
-  try{
-    const d=await api('quote?symbol='+encodeURIComponent(s));
-    quotes[s]={c:d.c,d:d.d,dp:d.dp,o:d.o,h:d.h,l:d.l,pc:d.pc,at:Date.now()};
-    save('quotes',quotes);status='';softRender();
-  }catch(e){status=e.message;softRender()}
+  if(busy||(!queue.length&&!antreLogo.length))return;busy=true;
+  if(queue.length){ // harga didahulukan
+    const s=queue.shift();
+    try{
+      const d=await api('quote?symbol='+encodeURIComponent(s));
+      quotes[s]={c:d.c,d:d.d,dp:d.dp,o:d.o,h:d.h,l:d.l,pc:d.pc,at:Date.now()};
+      save('quotes',quotes);status='';softRender();
+    }catch(e){status=e.message;softRender()}
+  }else{
+    const s=antreLogo.shift();
+    try{
+      const d=await api('stock/profile2?symbol='+encodeURIComponent(s));
+      logos[s]=d.logo||'';save('logos',logos);pasangLogo(s);
+    }catch{}
+  }
   setTimeout(()=>{busy=false;pump()},1100);
 }
 let ws,subs=new Set(),retry;
@@ -65,4 +73,28 @@ function softRender(){if(timer)return;timer=setTimeout(()=>{timer=0;
   if(document.activeElement?.id=='q'){if(view=='market')renderList()}else render();
   if($('#dlg').open&&detail)updateDetail()},700)}
 
-const logo=s=>`<i class="logo" aria-hidden="true">${esc(s[0])}<img alt="" loading="lazy" src="https://raw.githubusercontent.com/nvstly/icons/main/ticker_icons/${encodeURIComponent(s)}.png" onload="this.parentNode.firstChild.textContent=''" onerror="this.remove()"></i>`;
+/* ---------- Logo ----------
+   1) koleksi ikon nvstly  2) logo dari profil perusahaan Finnhub  3) huruf pertama */
+const logos=load('logos',{}), tanpaIkon=new Set(), antreLogo=[];
+const ikon=s=>'https://raw.githubusercontent.com/nvstly/icons/main/ticker_icons/'+encodeURIComponent(s)+'.png';
+const gambarLogo=src=>`<img alt="" loading="lazy" src="${esc(src)}" onload="this.parentNode.firstChild.textContent=''" onerror="logoGagal(this)">`;
+function cariLogo(s){
+  if(!key||logos[s]!==undefined||antreLogo.includes(s))return;
+  antreLogo.push(s);pump();
+}
+function pasangLogo(s){
+  if(!logos[s])return;
+  document.querySelectorAll('.logo').forEach(el=>{if(el.dataset.s==s&&!el.querySelector('img'))el.insertAdjacentHTML('beforeend',gambarLogo(logos[s]))});
+}
+function logoGagal(img){
+  const el=img.parentNode,s=el.dataset.s,dariIkon=img.getAttribute('src')==ikon(s);
+  img.remove();el.firstChild.textContent=s[0];
+  if(!dariIkon)return;
+  tanpaIkon.add(s);
+  if(logos[s])pasangLogo(s);else cariLogo(s);
+}
+function logo(s){
+  const src=tanpaIkon.has(s)?logos[s]:ikon(s);
+  if(!src)cariLogo(s);
+  return `<i class="logo" aria-hidden="true" data-s="${esc(s)}">${esc(s[0])}${src?gambarLogo(src):''}</i>`;
+}

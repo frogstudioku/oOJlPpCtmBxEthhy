@@ -50,8 +50,8 @@ function renderList(){
   if(u)f.sort((a,b)=>(b[0]==u)-(a[0]==u)||b[0].startsWith(u)-a[0].startsWith(u));
   const pages=Math.max(1,Math.ceil(f.length/15));page=Math.min(page,pages-1);
   const shown=f.slice(page*15,page*15+15);
-  $('#list').innerHTML=`<p class="mute">${f.length.toLocaleString(tr('id-ID','en-US'))} ${tr('simbol','symbols')}</p>`+shown.map(([s,n])=>{const x=quotes[s];return `<div class="card item" data-sym="${esc(s)}"><div class="row"><div class="lead">${logo(s)}<div><b>${esc(s)}</b><div class="mute name">${esc(n)}</div></div></div><div class="kanan"><div>${x?.c?`<b>${price(x.c)}</b><div class="${sign(x.dp)}">${x.dp>0?'+':''}${(x.dp||0).toFixed(2)}%</div>`:'<span class="mute">…</span>'}</div>${bintang(s)}</div></div></div>`}).join('')+
-  (f.length?`<div class="row"><button data-page="-1">‹ ${tr('Sebelumnya','Previous')}</button><span class="mute">${page+1} / ${pages}</span><button data-page="1">${tr('Berikutnya','Next')} ›</button></div>`:'');
+  pasang($('#list'),`<p class="mute">${f.length.toLocaleString(tr('id-ID','en-US'))} ${tr('simbol','symbols')}</p>`+shown.map(([s,n])=>{const x=quotes[s];return `<div class="card item" data-sym="${esc(s)}"><div class="row"><div class="lead">${logo(s)}<div><b>${esc(s)}</b><div class="mute name">${esc(n)}</div></div></div><div class="kanan"><div>${x?.c?`<b>${price(x.c)}</b><div class="${sign(x.dp)}">${x.dp>0?'+':''}${(x.dp||0).toFixed(2)}%</div>`:'<span class="mute">…</span>'}</div>${bintang(s)}</div></div></div>`}).join('')+
+  (f.length?`<div class="row"><button data-page="-1">‹ ${tr('Sebelumnya','Previous')}</button><span class="mute">${page+1} / ${pages}</span><button data-page="1">${tr('Berikutnya','Next')} ›</button></div>`:''));
   want(shown.map(s=>s[0]));
 }
 function settings(){
@@ -74,7 +74,9 @@ set:ic('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/>
 const memuat=()=>`<p class="mute" style="text-align:center;margin-top:40vh">${tr('Memuat data Anda…','Loading your data…')}</p>${status?`<p class="err" style="text-align:center">${esc(status)}</p><button class="full" data-auth="logout">${tr('Keluar (Logout)','Log out')}</button>`:''}`;
 function render(){
   const y=scrollY;
-  $('#app').innerHTML=ready?{home,history,market,fav:favorit,set:settings}[view]():memuat();
+  const isi=ready?{home,history,market,fav:favorit,set:settings}[view]():memuat();
+  // halaman pengaturan dibangun ulang penuh (ada kartu akun tambahan dan pilihan)
+  if(ready&&view=='set')$('#app').innerHTML=isi;else pasang($('#app'),isi);
   if(ready&&view=='market')renderList();
   $('#nav').innerHTML=[['home',tr('Beranda','Home')],['history',tr('Transaksi','Transactions')],['add',''],['market',tr('Pasar','Market')],['fav',tr('Favorit','Favorites')]].map(([v,n])=>v=='add'?`<button data-cmd="add" aria-label="${tr('Tambah transaksi','Add transaction')}">${ICON.add}</button>`:`<button data-go="${v}" class="${view==v?'on':''}" aria-label="${n}" title="${n}">${ICON[v]}</button>`).join('');
   scrollTo(0,y);
