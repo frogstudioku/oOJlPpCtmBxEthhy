@@ -1,0 +1,13 @@
+#auth{position:fixed;inset:0;z-index:15;overflow:auto;background:radial-gradient(90% 45% at 0 0,#2b3a0a,transparent 70%),#050604;padding:24px max(24px,env(safe-area-inset-right,0px)) 32px max(24px,env(safe-area-inset-left,0px))}
+#auth form{max-width:400px;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#auth h1{font-size:28px;margin:0}
+.field{position:relative}.field svg{position:absolute;left:18px;top:50%;width:20px;height:20px;margin:-10px 0 0;color:var(--lime)}
+.field input{padding:17px 18px 17px 50px;border-radius:99px;background:#1b1c1a}
+.auth-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+#auth .auth-row label{display:flex;gap:8px;align-items:center;margin:0;color:var(--text)}
+#auth input[type=checkbox]{width:18px;height:18px;accent-color:var(--lime)}
+.link{background:none;padding:0;color:var(--lime);font-weight:600}
+#auth .big-btn{padding:16px}
+.or{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:13px}.or:before,.or:after{content:"";flex:1;border-top:1px solid #3a3f31}
+.gbtn{background:transparent;border:1px solid var(--lime);padding:14px}
+#amsg{min-height:1.2em;font-size:14px;color:var(--down)}
