@@ -49,7 +49,6 @@ document.addEventListener('submit',e=>{
   if(e.target.id!='f')return;
   e.preventDefault();const t={...read()};
   if(!/^[A-Z0-9.\-]{1,12}$/.test(t.symbol))return $('#ferr').textContent=tr('Kode saham tidak valid.','Invalid ticker.');
-  if(symbols.list.length&&!symbols.list.some(s=>s[0]==t.symbol))return $('#ferr').textContent=tr('Kode ini tidak ada di daftar saham AS.','This ticker is not in the US stock list.');
   if(!(t.qty>0&&t.price>0&&t.fee>=0))return $('#ferr').textContent=tr('Periksa lembar, harga, dan fee.','Check shares, price and fees.');
   const err=commit([...tx.filter(x=>x.id!=t.id),t]);
   if(err)return $('#ferr').textContent=err;

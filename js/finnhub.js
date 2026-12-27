@@ -1,19 +1,31 @@
 /* ---------- API Finnhub ---------- */
 async function api(path){
-  const r=await fetch('https://finnhub.io/api/v1/'+path+(path.includes('?')?'&':'?')+'token='+encodeURIComponent(key));
+  let r;
+  try{r=await fetch('https://finnhub.io/api/v1/'+path+(path.includes('?')?'&':'?')+'token='+encodeURIComponent(key))}
+  catch{throw Error(tr('Tidak bisa menghubungi Finnhub. Periksa koneksi, VPN, atau pemblokir iklan.','Could not reach Finnhub. Check your connection, VPN or ad blocker.'))}
   if(!r.ok)throw Error(r.status==401||r.status==403?tr('API key ditolak.','API key rejected.'):r.status==429?tr('Batas 60 permintaan per menit tercapai.','Limit of 60 requests per minute reached.'):'Server error '+r.status);
   return r.json();
 }
-async function loadSymbols(force){
-  if(!key||(!force&&symbols.list.length&&Date.now()-symbols.at<864e5))return;
-  status=tr('Memuat daftar saham AS…','Loading US stock list…');render();
+/* Daftar saham disertakan di aplikasi (js/stocks.js): alamat daftar saham Finnhub tidak bisa diakses dari browser. */
+let muatDaftar;
+function bacaDaftar(){
+  return muatDaftar??=new Promise((ok,no)=>{
+    const s=document.createElement('script');s.src='js/stocks.js';
+    s.onload=()=>{symbols={at:Date.now(),list:STOCKS};ok()};
+    s.onerror=()=>{s.remove();muatDaftar=null;no(Error(tr('Daftar saham gagal dimuat (js/stocks.js).','Could not load the stock list (js/stocks.js).')))};
+    document.head.appendChild(s);
+  });
+}
+/* check=true: sekaligus menguji API key */
+async function loadSymbols(check){
   try{
-    const d=await api('stock/symbol?exchange=US');
-    symbols={at:Date.now(),list:d.map(s=>[s.symbol,s.description||'',s.type||'']).sort((a,b)=>a[0].localeCompare(b[0]))};
-    status=save('symbols',symbols)?'':tr('Daftar tidak muat di penyimpanan; akan dimuat ulang saat dibuka.','The list does not fit in storage; it will reload next time.');
-  }catch(e){status=e.message||tr('Gagal terhubung.','Connection failed.')}
+    await bacaDaftar();
+    if(check&&key){status=tr('Memeriksa API key…','Checking API key…');render();await api('quote?symbol=AAPL')}
+    status='';
+  }catch(e){status=e.message}
   render();
 }
+addEventListener('DOMContentLoaded',()=>loadSymbols());
 let queue=[],busy=false;
 function want(list){
   if(!key)return;
@@ -26,7 +38,7 @@ async function pump(){
   try{
     const d=await api('quote?symbol='+encodeURIComponent(s));
     quotes[s]={c:d.c,d:d.d,dp:d.dp,o:d.o,h:d.h,l:d.l,pc:d.pc,at:Date.now()};
-    save('quotes',quotes);softRender();
+    save('quotes',quotes);status='';softRender();
   }catch(e){status=e.message;softRender()}
   setTimeout(()=>{busy=false;pump()},1100);
 }
